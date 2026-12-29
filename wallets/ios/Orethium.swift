@@ -28,6 +28,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationDidEnterBackground(_ application: UIApplication) {
         controller.resetAuthentication()
     }
+
+    func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) {
+        controller.resetAuthentication()
+    }
+
+    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        controller.revealWallet()
+    }
 }
 
 final class WalletController: UIViewController, WKNavigationDelegate {
@@ -81,6 +89,14 @@ final class WalletController: UIViewController, WKNavigationDelegate {
             unlock.widthAnchor.constraint(equalToConstant: 225)
         ])
         view.addSubview(privacy)
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitSceneCaptureState.self]) { (owner: WalletController, _: UITraitCollection) in
+                owner.captureChanged()
+            }
+        } else {
+            NotificationCenter.default.addObserver(self, selector: #selector(captureChanged),
+                name: UIScreen.capturedDidChangeNotification, object: nil)
+        }
         guard let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "ui") else {
             assertionFailure("The local wallet UI folder is missing from Copy Bundle Resources")
             return
@@ -96,9 +112,21 @@ final class WalletController: UIViewController, WKNavigationDelegate {
         decisionHandler(local && action.targetFrame?.isMainFrame == true ? .allow : .cancel)
     }
 
-    var canApprove: Bool {
-        return hasAccess && isViewLoaded && !web.isHidden &&
-            UIApplication.shared.applicationState == .active && presentedViewController == nil
+    private var captureActive: Bool {
+        if #available(iOS 17.0, *) {
+            return traitCollection.sceneCaptureState == .active
+        }
+        return (viewIfLoaded?.window?.screen ?? UIScreen.main).isCaptured
+    }
+
+    @objc private func captureChanged() {
+        if captureActive { resetAuthentication() }
+        revealWallet()
+    }
+
+    var visibleToOwner: Bool {
+        return hasAccess && isViewLoaded && !web.isHidden && !captureActive &&
+            UIApplication.shared.isProtectedDataAvailable && UIApplication.shared.applicationState == .active
     }
 
     func hideWallet() {
@@ -111,6 +139,15 @@ final class WalletController: UIViewController, WKNavigationDelegate {
     }
     func revealWallet() {
         guard isViewLoaded else { return }
+        if captureActive || !UIApplication.shared.isProtectedDataAvailable {
+            resetAuthentication()
+            unlock.setTitle(captureActive ? "STOP SCREEN SHARING" : "UNLOCK THIS DEVICE", for: .normal)
+            unlock.isEnabled = false
+            return
+        }
+        unlock.setTitle("UNLOCK ORETHIUM", for: .normal)
+        unlock.isEnabled = challenge == nil
+        guard UIApplication.shared.applicationState == .active else { return }
         privacy.isHidden = hasAccess
         web.isHidden = !hasAccess
     }
@@ -122,7 +159,8 @@ final class WalletController: UIViewController, WKNavigationDelegate {
         hideWallet()
     }
     @objc private func authenticate() {
-        guard challenge == nil, !hasAccess else { return }
+        guard challenge == nil, !hasAccess, !captureActive, UIApplication.shared.isProtectedDataAvailable,
+              UIApplication.shared.applicationState == .active else { return }
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
@@ -137,7 +175,8 @@ final class WalletController: UIViewController, WKNavigationDelegate {
                 guard let self = self, self.challenge === context else { return }
                 self.challenge = nil
                 self.unlock.isEnabled = true
-                self.hasAccess = authorized && UIApplication.shared.applicationState != .background
+                self.hasAccess = authorized && !self.captureActive && UIApplication.shared.isProtectedDataAvailable &&
+                    UIApplication.shared.applicationState != .background
                 if UIApplication.shared.applicationState == .active { self.revealWallet() }
             }
         }
@@ -147,6 +186,7 @@ final class WalletController: UIViewController, WKNavigationDelegate {
 // Only the review text and the resulting signed JSON are public. The native
 // password field is unrelated to the HTML controls used for account setup.
 private final class TransferSheet: UIViewController {
+    weak var wallet: WalletController?
     let password = UITextField()
     private let details = UITextView()
     private let sign = UIButton(type: .system)
@@ -235,7 +275,7 @@ private final class TransferSheet: UIViewController {
     }
 
     @objc private func approve() {
-        guard completion != nil, sign.isEnabled, UIApplication.shared.applicationState == .active,
+        guard completion != nil, sign.isEnabled, wallet?.visibleToOwner == true,
               let count = password.text?.utf8.count, (1...1024).contains(count) else { return }
         sign.isEnabled = false
         password.isEnabled = false
@@ -243,7 +283,7 @@ private final class TransferSheet: UIViewController {
         let worker = Thread { [weak self] in
             let result = job.perform()
             DispatchQueue.main.async { [weak self] in
-                self?.finish(UIApplication.shared.applicationState == .active ? result : "")
+                self?.finish(self?.wallet?.visibleToOwner == true ? result : "")
             }
         }
         worker.stackSize = 4 * 1024 * 1024
@@ -284,7 +324,8 @@ private final class TransferSheet: UIViewController {
             query[kSecReturnData as String] = true
             query[kSecMatchLimit as String] = kSecMatchLimitOne
             var stored: CFTypeRef?
-            guard fields.count == 2, let owner = controller, owner.canApprove, sheet == nil,
+            guard fields.count == 2, let owner = controller, owner.visibleToOwner,
+                  owner.presentedViewController == nil, sheet == nil,
                   let order = fields["text"], order.utf8.count <= 8192,
                   SecItemCopyMatching(query as CFDictionary, &stored) == errSecSuccess,
                   let backup = stored as? Data, backup.count <= 512 else {
@@ -305,6 +346,7 @@ private final class TransferSheet: UIViewController {
                 self?.sheet = nil
                 replyHandler(signed, nil)
             }
+            prompt.wallet = owner
             sheet = prompt
             owner.present(prompt, animated:false)
         case "load":
@@ -320,7 +362,7 @@ private final class TransferSheet: UIViewController {
             } else { replyHandler(nil, "Unlock the device to open your vault") }
         case "save":
             let sealedLengths = ["OTH-LOCAL-2-4": 120, "OTH-LOCAL-2-3": 96, "OTH-LOCAL-1": 48]
-            guard let text = fields["text"], text.utf8.count <= 512,
+            guard controller?.visibleToOwner == true, let text = fields["text"], text.utf8.count <= 512,
                   let data = text.data(using: .utf8),
                   let item = (try? JSONSerialization.jsonObject(with: data)) as? [String: String],
                   item.count == 5, let format = item["format"], let sealed = sealedLengths[format],
@@ -336,7 +378,7 @@ private final class TransferSheet: UIViewController {
             // Add only. A second install cannot silently overwrite a surviving vault.
             replyHandler(SecItemAdd(query as CFDictionary, nil) == errSecSuccess, nil)
         case "copy":
-            guard let text = fields["text"], text.utf8.count <= 65536 else {
+            guard controller?.visibleToOwner == true, let text = fields["text"], text.utf8.count <= 65536 else {
                 replyHandler(nil, "Copy failed")
                 return
             }
