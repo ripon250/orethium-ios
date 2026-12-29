@@ -184,7 +184,7 @@ private final class TransferSheet: UIViewController {
         password.autocapitalizationType = .none
         password.smartQuotesType = .no
         password.smartDashesType = .no
-        sign.setTitle("SIGN TRANSFER", for: .normal)
+        sign.setTitle("SIGN REQUEST", for: .normal)
         sign.backgroundColor = .systemYellow
         sign.setTitleColor(.black, for: .normal)
         sign.layer.cornerRadius = 10
@@ -285,7 +285,7 @@ private final class TransferSheet: UIViewController {
             query[kSecMatchLimit as String] = kSecMatchLimitOne
             var stored: CFTypeRef?
             guard fields.count == 2, let owner = controller, owner.canApprove, sheet == nil,
-                  let order = fields["text"], order.utf8.count <= 4096,
+                  let order = fields["text"], order.utf8.count <= 8192,
                   SecItemCopyMatching(query as CFDictionary, &stored) == errSecSuccess,
                   let backup = stored as? Data, backup.count <= 512 else {
                 replyHandler(nil, "Unlock the device and review a fresh request")
