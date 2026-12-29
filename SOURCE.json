@@ -1,31 +1,31 @@
 {
   "component": "ios",
   "sha256": {
-    ".gitattributes": "6f4c397efd859c1775c5cda23ba0ac743afdcc3a4bb5624397661fcc8ac80825",
+    ".gitattributes": "9c1b86fd3e159208d5c4f1ada2ec67946e4a56acd4efbde6ce9ccbb5c78e780e",
     ".gitignore": "70dbb8e7b34d926a6769f6c5c20ac8e0b8577890f6bd79595d073ff5e82aa6bb",
     "ARTWORK.md": "ca706287580658389542ffd53ca722d81338522af2e4f8eeacba026fdbe07fae",
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "NOTICE": "7dbcb70192a923277a70102dc739444ee2327becb3017402fd64e403a244b831",
     "SECURITY.md": "7bf7cc322adb7d72de1be90733e2ff9ebd110d6ca16b2f970a023b2a44832496",
     "THIRD-PARTY.txt": "7b73935f7feddcbcbdd44dc4055b2d8448436eeb5a98a2c6c6e9d80d5b4eb767",
-    "miners/README.md": "847d0ebe1e5b5af24d4c14c83c8b6c344c5aff3f8c79df124d5464159f116f38",
+    "miners/README.md": "e2d96e65c738c2fbf70806938b6d0e30f64311ac4e81a941492d253d213d5616",
     "miners/ios/Assets.xcassets/AppIcon.appiconset/AppIcon.png": "e648cac6972b3e4da77f6d3f26bb4798882e9aeecde1fb1a30c6828c787fb6bc",
     "miners/ios/Assets.xcassets/AppIcon.appiconset/Contents.json": "6ad2c5c3bbcf972c7f02d217d6afcac3f24a10e30510c7e2d06c582371ed9d22",
     "miners/ios/Assets.xcassets/Contents.json": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49",
-    "miners/ios/Info.plist": "6711c30ca9fff18cc58c40a0db3fd2fdc05f84efda90b79beb0bf01e42514864",
+    "miners/ios/Info.plist": "cae742fff3937f70b50a4dce472e00c09a10e7fd43f051bf1db898c905a524dd",
     "miners/ios/Miner.swift": "06f772853408d2784c989c26c36c047e6923c841430bfada397ef5a175d50683",
     "miners/ios/OrethiumMiner.xcodeproj/project.pbxproj": "88d7ec249710a7656ad491f2bceab6b2ca018730140585a4227889ca1e59c7a4",
     "rust/mobile/OthWallet.swift": "95c1c8d2183210c84fc319072fafd0434dce1220deee324a595b46057414591f",
-    "rust/mobile/README.md": "17380659b85dbbf7797bda08238104cccfa1e9f9241ec88fa9bc87ba38421bc4",
+    "rust/mobile/README.md": "15ca16880a0b1623a16b6ce30104d5ff88caadcef19bf7c4ee8b328dab5ccc76",
     "rust/mobile/module.modulemap": "6c1d9da2b7f1742f3ed98fda826a22b54238a2eb0d7221bc11cc82e68a8bcd30",
     "rust/mobile/oth_wallet.h": "4ef1f3347d2b45f8958dcaf90525e5377791edbcee2ff8a1fe059be4e2926374",
-    "wallets/README.md": "be1bd2716f3b346ee4a2399005fa1d03c088bfd24a93a7303b28aeb77ce766a7",
+    "wallets/README.md": "67a62a8adaec96de9a18996bf65d82a034464de7e57ecf5ad545e0127eb7de1d",
     "wallets/ios/Assets.xcassets/AppIcon.appiconset/AppIcon.png": "e648cac6972b3e4da77f6d3f26bb4798882e9aeecde1fb1a30c6828c787fb6bc",
     "wallets/ios/Assets.xcassets/AppIcon.appiconset/Contents.json": "6ad2c5c3bbcf972c7f02d217d6afcac3f24a10e30510c7e2d06c582371ed9d22",
     "wallets/ios/Assets.xcassets/Contents.json": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49",
-    "wallets/ios/Info.plist": "61350ccbd88ce1e09a403b065d4f38efb699a88b3a3e0a277f2a9ed4c826e5ea",
+    "wallets/ios/Info.plist": "379f9a777fd2c954ebcc12f79eaaa02c20a1b68aa15a40577e8b006d837f5cba",
     "wallets/ios/Orethium.swift": "7551edc87a788b686463c2056b166270b8b8de4e228043dec350d2bc080a4545",
     "wallets/ios/Orethium.xcodeproj/project.pbxproj": "791663815fa057f12b78f28ac7d64bddfac205332ca5da9c1449a5c7e3aea36e"
   },
-  "tree": "8f627c8b680141071b2ab3970eb6ea2f8a42b04a"
+  "tree": "c2cd1215279812bed2f3470d0d4d568fec947cc9"
 }
