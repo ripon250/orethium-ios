@@ -1,4 +1,4 @@
-name: Publish verified Build 20 component
+name: Publish verified Build 21 component
 on:
   push:
     branches: [main]
@@ -20,13 +20,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 61b4afeece1e14cab279bdb77ddab67d4b9b399e
+          test "$(git rev-parse HEAD^)" = 52e8fb5bdc41fb5d8aa7edf249a3ec27241a2e39
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/component.yml
           git fetch --no-tags --depth=1 https://github.com/ripon250/orethium.git refs/heads/main
-          expected=a42592ea18c2ed7e4d6f6b40ded1a51ac1eb0cb5
+          expected=8f627c8b680141071b2ab3970eb6ea2f8a42b04a
           test "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$expected"
           git show "$expected:release-tools/components.py" > "$RUNNER_TEMP/component.py"
-          echo "c82a8a1f8cd0976cdc5f746c2d00c41303d35502c0b07b54f5bed64c794e6107  $RUNNER_TEMP/component.py" | sha256sum --check
+          echo "27acd38255cdd17fd63785d7de0b40fb32db4d02128cedab7ec8e1aa8caa5aab  $RUNNER_TEMP/component.py" | sha256sum --check
           python3 -I "$RUNNER_TEMP/component.py" export ios "$RUNNER_TEMP/component" --tree "$expected"
           git rm -r -q -- . ':!.github/workflows/component.yml'
           cp -R "$RUNNER_TEMP/component/." .
@@ -34,6 +34,6 @@ jobs:
           check="$RUNNER_TEMP/component-index"
           GIT_INDEX_FILE="$check" git read-tree "$(git write-tree)"
           GIT_INDEX_FILE="$check" git update-index --force-remove .github/workflows/component.yml
-          test "$(GIT_INDEX_FILE="$check" git write-tree)" = 39c0ec7a0196204f4b22b984a6d7634b555261b3
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Build 20 source from verified Orethium tree'
+          test "$(GIT_INDEX_FILE="$check" git write-tree)" = 4f5b76e1a4d356cee74aaa96b59ab03dc92e5871
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Build 21 source from verified Orethium tree'
           git push origin HEAD:refs/heads/main
